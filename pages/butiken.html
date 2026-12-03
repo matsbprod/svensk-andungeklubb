@@ -71,7 +71,7 @@
   <div class="nav-links">
     <a href="../index.html">Hem</a>
     <a href="om-klubben.html">Om klubben</a>
-    <a href="om-andungen.html" style="color:var(--white)">Om Andungen</a>
+    <a href="om-andungen.html">Om Andungen</a>
     <a href="batregistret.html">Båtregistret</a>
     <a href="andungebladet.html">Andungebladet</a>
     <a href="kappsegling.html">Kappsegling</a>
@@ -108,6 +108,21 @@
 
     <p class="lbl" style="margin-bottom:1rem">Produkter</p>
     <div class="shop-grid reveal" id="shop-grid">
+
+      <div class="shop-item" id="kalender" data-id="12" data-name="Andunge-kalender 2027" data-price="120" style="scroll-margin-top:calc(var(--nav-h) + 2rem)">
+        <div class="shop-item-img" style="background:#1a2e42;overflow:hidden;padding:0"><img onclick="openLb('../img/shoppen/kalender_2027.jpg')" style="cursor:zoom-in;width:100%;height:100%;object-fit:contain;padding:1rem;box-sizing:border-box" src="../img/shoppen/kalender_2027.jpg" alt="Andunge-kalendern 2027"></div>
+        <div class="shop-item-body">
+          <div class="shop-item-name">Andunge-kalender 2027</div>
+          <div class="shop-item-desc">Klubbens väggkalender med seglingsbilder från året som gått. Alla medlemmar får ett exemplar – här kan du köpa extra.</div>
+          <div class="shop-item-price">120 kr</div>
+          <div class="shop-qty-row">
+            <button class="qty-btn" onclick="changeQty(12,-1)">−</button>
+            <span class="qty-val" id="qty-12">0</span>
+            <button class="qty-btn" onclick="changeQty(12,1)">+</button>
+            <span class="qty-added" id="added-12"></span>
+          </div>
+        </div>
+      </div>
 
       <div class="shop-item" data-id="1" data-name="Keps, blå" data-price="210">
         <div class="shop-item-img" style="background:#1a2e42;overflow:hidden;padding:0"><img onclick="openLb('../img/shoppen/keps_bla.jpeg')" style="cursor:zoom-in"  src="../img/shoppen/keps_bla.jpeg" alt="" style="width:100%;height:100%;object-fit:contain;padding:1rem;box-sizing:border-box"></div>

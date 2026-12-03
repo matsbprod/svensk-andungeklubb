@@ -310,7 +310,10 @@ const PRODUCTS = [
   { id: 'ritning',      name: 'Ritningsplansch Andunge', price: '190 kr', sizes: null },
   { id: 'pin-1',        name: 'Pin',                     price: '50 kr',  sizes: null },
   { id: 'pin-3',        name: 'Pins × 3',               price: '100 kr', sizes: null },
+  { id: 'kalender-2027', name: 'Andunge-kalender 2027',  price: '120 kr', sizes: null, initial: 10 },
 ];
+// initial = startsaldo som sätts automatiskt första gången produkten dyker upp
+// (bara om lagret laddades utan fel, så att inget skrivs över).
 
 // ── STATE ───────────────────────────────────────────────────
 let stock = {};  // { id: number } or { id_S: number, id_M: ... }
@@ -318,6 +321,7 @@ let lastUpdated = null;
 
 // ── STORAGE — Netlify Blobs via API ─────────────────────────
 function initKeys() {
+  let seeded = false;
   PRODUCTS.forEach(p => {
     if (p.sizes) {
       p.sizes.forEach(s => {
@@ -325,12 +329,17 @@ function initKeys() {
         if (stock[k] === undefined) stock[k] = 0;
       });
     } else {
-      if (stock[p.id] === undefined) stock[p.id] = 0;
+      if (stock[p.id] === undefined) {
+        stock[p.id] = p.initial || 0;
+        if (p.initial) seeded = true;
+      }
     }
   });
+  return seeded;
 }
 
 async function loadStock() {
+  let loadedOk = false;
   try {
     const res = await fetch('/.netlify/functions/lager');
     const d = await res.json();
@@ -340,10 +349,13 @@ async function loadStock() {
     }
     stock = d.stock || {};
     lastUpdated = d.lastUpdated || null;
+    loadedOk = true;
   } catch(e) {
     showLoadError('Kunde inte nå servern: ' + e.message);
   }
-  initKeys();
+  const seeded = initKeys();
+  // Spara startsaldot för nya produkter — bara om lagret faktiskt laddades
+  if (loadedOk && seeded) saveStock();
 }
 
 function showLoadError(msg) {
