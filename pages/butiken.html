@@ -109,12 +109,12 @@
     <p class="lbl" style="margin-bottom:1rem">Produkter</p>
     <div class="shop-grid reveal" id="shop-grid">
 
-      <div class="shop-item" id="kalender" data-id="12" data-name="Andunge-kalender 2027" data-price="120" style="scroll-margin-top:calc(var(--nav-h) + 2rem)">
+      <div class="shop-item" id="kalender" data-id="12" data-name="Andunge-kalender 2027" data-price="120" data-freeship="true" style="scroll-margin-top:calc(var(--nav-h) + 2rem)">
         <div class="shop-item-img" style="background:#1a2e42;overflow:hidden;padding:0"><img onclick="openLb('../img/shoppen/kalender_2027.jpg')" style="cursor:zoom-in;width:100%;height:100%;object-fit:contain;padding:1rem;box-sizing:border-box" src="../img/shoppen/kalender_2027.jpg" alt="Andunge-kalendern 2027"></div>
         <div class="shop-item-body">
           <div class="shop-item-name">Andunge-kalender 2027</div>
           <div class="shop-item-desc">Klubbens väggkalender med seglingsbilder från året som gått. Alla medlemmar får ett exemplar – här kan du köpa extra.</div>
-          <div class="shop-item-price">120 kr</div>
+          <div class="shop-item-price">120 kr inkl. porto</div>
           <div class="shop-qty-row">
             <button class="qty-btn" onclick="changeQty(12,-1)">−</button>
             <span class="qty-val" id="qty-12">0</span>
@@ -310,7 +310,7 @@
         <ul id="cart-lines" style="list-style:none;padding:0;margin:0 0 1rem 0"></ul>
         <div style="border-top:1px solid rgba(184,145,74,.25);padding-top:.75rem;display:flex;flex-direction:column;gap:.35rem">
           <div style="display:flex;justify-content:space-between;opacity:.7"><span>Delsumma</span><span id="cart-subtotal">0 kr</span></div>
-          <div style="display:flex;justify-content:space-between;opacity:.7"><span>Frakt</span><span>70 kr</span></div>
+          <div style="display:flex;justify-content:space-between;opacity:.7"><span>Frakt</span><span id="cart-shipping">70 kr</span></div>
           <div style="display:flex;justify-content:space-between;font-weight:600;color:var(--white);font-size:1.05em;margin-top:.25rem"><span>Totalt att betala</span><span id="cart-total">0 kr</span></div>
         </div>
         <a href="#order" class="btn btn-outline" style="display:block;text-align:center;margin-top:1.2rem">Gå till beställning ↓</a>
@@ -427,7 +427,8 @@ document.querySelectorAll('.shop-item[data-id]').forEach(el => {
   products[el.dataset.id] = {
     name: el.dataset.name,
     price: parseInt(el.dataset.price),
-    hasSize: el.dataset.sizes === 'true'
+    hasSize: el.dataset.sizes === 'true',
+    freeShip: el.dataset.freeship === 'true'
   };
 });
 
@@ -488,17 +489,20 @@ function updateCart() {
     summaryDivs += '<div>' + label + ' = ' + lineTotal + ' kr</div>';
   });
 
-  const total = subtotal + SHIPPING;
+  // Porto ingår för t.ex. kalendern — frakt tas bara ut om något annat finns i korgen
+  const shipping = ids.every(sid => products[sid].freeShip) ? 0 : SHIPPING;
+  const total = subtotal + shipping;
   cartLines.innerHTML = liHtml;
+  document.getElementById('cart-shipping').textContent = shipping ? shipping + ' kr' : 'Ingår';
   document.getElementById('cart-subtotal').textContent = subtotal + ' kr';
   document.getElementById('cart-total').textContent = total + ' kr';
 
   orderBox.innerHTML = summaryDivs +
     '<div style="border-top:1px solid rgba(255,255,255,.1);margin-top:.5rem;padding-top:.5rem;opacity:.7">' +
-    'Frakt: ' + SHIPPING + ' kr &nbsp;·&nbsp; ' +
+    'Frakt: ' + (shipping ? shipping + ' kr' : 'ingår') + ' &nbsp;·&nbsp; ' +
     '<strong style="color:var(--white)">Totalt: ' + total + ' kr</strong></div>';
 
-  const orderText = orderLines.join('\n') + '\nFrakt: ' + SHIPPING + ' kr\nTotalt: ' + total + ' kr';
+  const orderText = orderLines.join('\n') + '\nFrakt: ' + (shipping ? shipping + ' kr' : 'ingår') + '\nTotalt: ' + total + ' kr';
   document.getElementById('hidden-bestallning').value = orderText;
   document.getElementById('hidden-totalsumma').value = total + ' kr';
 }
